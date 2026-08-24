@@ -89,6 +89,22 @@ export default {
       });
     }
 
+    // Handle model listing endpoint on /list-model
+    if (url.pathname === '/list-model' && request.method === 'GET') {
+      const models = {
+        activeModel: "@cf/meta/llama-3.1-8b-instruct-fast",
+        alternatives: [
+          "@cf/meta/llama-3.1-8b-instruct-fast",
+          "@cf/zai-org/glm-4.7-flash"
+        ]
+      };
+
+      return new Response(JSON.stringify(models, null, 2), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     // Handle chat requests on the /api/chat endpoint
     if (url.pathname === '/api/chat' && request.method === 'POST') {
       try {
@@ -107,7 +123,8 @@ export default {
           { role: 'user', content: message }
         ];
 
-        const aiResponse = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+        // Updated to use the active non-deprecated model variant
+        const aiResponse = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
           messages,
         });
 
